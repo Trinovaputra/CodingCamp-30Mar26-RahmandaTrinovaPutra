@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengelola Keuangan</title>
+  <!-- Poppins font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="header-logo" aria-hidden="true">
+        <span class="logo-icon">💵</span>
+      </div>
+      <div class="header-titles">
+        <span class="header-title-main">Pengelola Keuangan</span>
+        <span class="header-title-sub">Expense &amp; Budget Tracker</span>
+      </div>
+    </div>
+    <button id="themeToggle" class="btn-theme" aria-label="Ganti mode gelap/terang">
+      <span class="theme-icon">🌙</span>
+      <span class="theme-label">Gelap</span>
+    </button>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== BALANCE CARD ===== -->
+    <section class="card balance-card" aria-label="Saldo total">
+      <div class="balance-top">
+        <p class="balance-label">
+          <span class="balance-label-icon" aria-hidden="true">👛</span>
+          Saldo Total
+          <span class="balance-label-sub">/ Total Balance</span>
+        </p>
+        <span class="balance-badge" id="balanceStatus">Aman</span>
+      </div>
+
+      <p id="totalBalance" class="balance-amount">Rp 0</p>
+
+      <!-- Spending limit warning -->
+      <div id="limitWarning" class="limit-warning hidden" role="alert">
+        <span class="warning-icon">⚠️</span>
+        <span>Batas pengeluaran terlampaui! Limit: <strong><span id="limitDisplay"></span></strong></span>
+      </div>
+
+      <!-- Spending limit input -->
+      <div class="limit-row">
+        <span class="limit-icon" aria-hidden="true">🎯</span>
+        <label for="spendingLimit">Atur Limit (Rp)</label>
+        <input type="number" id="spendingLimit" min="0" placeholder="cth. 500000" />
+        <button id="setLimitBtn" class="btn-small">Atur</button>
+      </div>
+    </section>
+
+    <!-- ===== ADD TRANSACTION FORM ===== -->
+    <section class="card form-card">
+      <h2>
+        <span class="section-icon" aria-hidden="true">✏️</span>
+        Tambah Transaksi
+        <span class="section-sub">/ Add Transaction</span>
+      </h2>
+      <form id="transactionForm" novalidate>
+
+        <div class="form-group">
+          <label for="itemName">
+            <span class="input-icon" aria-hidden="true">🏷️</span>
+            Nama Item
+            <span class="label-en">/ Item Name</span>
+          </label>
+          <input type="text" id="itemName" placeholder="cth. Makan Siang, Bensin..." autocomplete="off" />
+          <span class="error-msg" id="nameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="amount">
+            <span class="input-icon" aria-hidden="true">�</span>
+            Jumlah (Rp)
+            <span class="label-en">/ Amount</span>
+          </label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">Rp</span>
+            <input type="number" id="amount" placeholder="0" min="1" step="1" class="has-prefix" />
+          </div>
+          <span class="error-msg" id="amountError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="category">
+            <span class="input-icon" aria-hidden="true">🗂️</span>
+            Kategori
+            <span class="label-en">/ Category</span>
+          </label>
+          <div class="select-row">
+            <select id="category">
+              <option value="Food">🍜 Makanan</option>
+              <option value="Transport">🚗 Transportasi</option>
+              <option value="Fun">🎮 Hiburan</option>
+            </select>
+            <button type="button" id="addCategoryBtn" class="btn-add-cat" title="Tambah kategori baru">
+              <span aria-hidden="true">＋</span>
+            </button>
+          </div>
+          <div id="customCategoryRow" class="custom-category-row hidden">
+            <input type="text" id="customCategoryInput" placeholder="Nama kategori baru..." />
+            <button type="button" id="confirmCategoryBtn" class="btn-small">Tambah</button>
+          </div>
+          <span class="error-msg" id="categoryError"></span>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span class="btn-icon-left" aria-hidden="true">＋</span>
+          Tambah Transaksi
+        </button>
+      </form>
+    </section>
+
+    <!-- ===== TRANSACTIONS + CHART ===== -->
+    <div class="bottom-grid">
+
+      <!-- Transaction List -->
+      <section class="card list-card">
+        <div class="list-header">
+          <h2>
+            <span class="section-icon" aria-hidden="true">📋</span>
+            Transaksi
+            <span class="section-sub">/ Transactions</span>
+          </h2>
+          <div class="sort-row">
+            <span class="sort-icon" aria-hidden="true">↕️</span>
+            <select id="sortSelect" aria-label="Urutkan transaksi">
+              <option value="date-desc">Terbaru</option>
+              <option value="date-asc">Terlama</option>
+              <option value="amount-desc">Jumlah ↓</option>
+              <option value="amount-asc">Jumlah ↑</option>
+              <option value="category">Kategori</option>
+            </select>
+          </div>
+        </div>
+
+        <ul id="transactionList" class="transaction-list" aria-label="Daftar transaksi"></ul>
+        <p id="emptyMsg" class="empty-msg">
+          <span class="empty-icon" aria-hidden="true">🪹</span>
+          Belum ada transaksi.
+          <small>Tambahkan transaksi pertama Anda!</small>
+        </p>
+      </section>
+
+      <!-- Pie Chart -->
+      <section class="card chart-card">
+        <h2>
+          <span class="section-icon" aria-hidden="true">📊</span>
+          Distribusi Pengeluaran
+          <span class="section-sub">/ Spending Distribution</span>
+        </h2>
+        <div class="chart-wrapper">
+          <canvas id="spendingChart" aria-label="Grafik distribusi pengeluaran"></canvas>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
